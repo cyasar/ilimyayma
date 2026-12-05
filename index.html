@@ -39,7 +39,11 @@
     </div>
     <p class="small muted reveal" style="margin-top:4vh">→ tuşu, boşluk veya tıklama ile ilerleyin · <b>?</b> yardım</p>
   </div>
-  <aside class="notes">Selamlama. Kendinizi tanıtın. "Bugün sonunda herkes kendi yapay zekâ asistanının taslağını kurabilecek" vaadiyle başlayın.</aside>
+  <a class="cover-qr reveal" href="https://cyasar.github.io/ilimyayma/" target="_blank" rel="noopener" title="Sunumu telefonunuzda açın">
+    <img src="qr/site.svg" alt="Sunumun adresi için QR kod: cyasar.github.io/ilimyayma" width="160" height="160">
+    <span><b>📱 Telefonunuzda takip edin</b>cyasar.github.io/ilimyayma</span>
+  </a>
+  <aside class="notes">Salondakilere QR kodu okutun: sunum, atölye ve simülasyon telefonlarında açılsın. Selamlama. Kendinizi tanıtın. "Bugün sonunda herkes kendi yapay zekâ asistanının taslağını kurabilecek" vaadiyle başlayın.</aside>
 </section>
 
 <!-- ============ 2. AÇILIŞ SORUSU ============ -->
@@ -57,20 +61,20 @@
 </section>
 
 <!-- ============ 3. GÜNDEM ============ -->
-<section class="slide">
+<section id="gundem" class="slide">
   <div class="inner">
     <div class="kicker reveal">Yol haritamız</div>
     <h2 class="reveal">Bugün neler konuşacağız?</h2>
     <div class="grid g3">
-      <div class="card reveal"><span class="ico">🧠</span><h3>1 · Temeller</h3><p>Yapay zekâ, makine öğrenmesi, derin öğrenme</p></div>
-      <div class="card reveal"><span class="ico">💬</span><h3>2 · LLM'ler</h3><p>Büyük dil modelleri nasıl “düşünür”?</p></div>
-      <div class="card reveal"><span class="ico">🏛️</span><h3>3 · Modeller</h3><p>ChatGPT, Claude, Gemini ve diğerleri</p></div>
-      <div class="card reveal"><span class="ico">✍️</span><h3>4 · Prompt</h3><p>Doğru soru sormanın sanatı</p></div>
-      <div class="card reveal"><span class="ico">🤖</span><h3>5 · Ajanlar</h3><p>Kendi yapay zekâ ajanınızı kurmak</p></div>
-      <div class="card reveal"><span class="ico">📖</span><h3>6 · RAG & Fine-Tuning</h3><p>Modele kendi kütüphanenizi öğretmek</p></div>
-      <div class="card reveal accent"><span class="ico">🛠️</span><h3>7 · Kendi Asistanınız</h3><p>Asistan tasarımı, modeller ve RAG ajanı</p></div>
-      <div class="card reveal"><span class="ico">🎒</span><h3>8 · Uygulama</h3><p>Ders materyali ve kaynakça taraması</p></div>
-      <div class="card reveal accent"><span class="ico">🚀</span><h3>9 · Meslek</h3><p>İlahiyatçı olarak YZ dünyasında yer edinmek</p></div>
+      <div class="card reveal" data-go="bolum-1" role="link" tabindex="0"><span class="ico">🧠</span><h3>1 · Temeller</h3><p>Yapay zekâ, makine öğrenmesi, derin öğrenme</p></div>
+      <div class="card reveal" data-go="bolum-2" role="link" tabindex="0"><span class="ico">💬</span><h3>2 · LLM'ler</h3><p>Büyük dil modelleri nasıl “düşünür”?</p></div>
+      <div class="card reveal" data-go="bolum-3" role="link" tabindex="0"><span class="ico">🏛️</span><h3>3 · Modeller</h3><p>ChatGPT, Claude, Gemini ve diğerleri</p></div>
+      <div class="card reveal" data-go="bolum-4" role="link" tabindex="0"><span class="ico">✍️</span><h3>4 · Prompt</h3><p>Doğru soru sormanın sanatı</p></div>
+      <div class="card reveal" data-go="bolum-5" role="link" tabindex="0"><span class="ico">🤖</span><h3>5 · Ajanlar</h3><p>Kendi yapay zekâ ajanınızı kurmak</p></div>
+      <div class="card reveal" data-go="bolum-6" role="link" tabindex="0"><span class="ico">📖</span><h3>6 · RAG & Fine-Tuning</h3><p>Modele kendi kütüphanenizi öğretmek</p></div>
+      <div class="card reveal accent" data-go="bolum-7" role="link" tabindex="0"><span class="ico">🛠️</span><h3>7 · Kendi Asistanınız</h3><p>Asistan tasarımı, modeller ve RAG ajanı</p></div>
+      <div class="card reveal" data-go="bolum-8" role="link" tabindex="0"><span class="ico">🎒</span><h3>8 · Uygulama</h3><p>Ders materyali ve kaynakça taraması</p></div>
+      <div class="card reveal accent" data-go="bolum-9" role="link" tabindex="0"><span class="ico">🚀</span><h3>9 · Meslek</h3><p>İlahiyatçı olarak YZ dünyasında yer edinmek</p></div>
     </div>
   </div>
 </section>
@@ -553,7 +557,7 @@
 </section>
 
 <!-- ============ 18b+. PROMPT ATÖLYESİ (öğrenci uygulaması) ============ -->
-<section class="slide">
+<section id="atolye" class="slide">
   <div class="inner split">
     <div>
       <div class="kicker reveal">Uygulama · Telefonunuzdan katılın</div>
@@ -567,8 +571,8 @@
     </div>
     <div class="reveal">
       <div class="card accent center" style="padding:2.2em 1.6em">
-        <span class="ico" style="font-size:56px">✍️</span>
-        <h3>Bu adresi açın</h3>
+        <img class="qr-img" src="qr/atolye.svg" alt="Prompt Atölyesi için QR kod" width="200" height="200">
+        <h3 style="margin-top:.6em">QR kodu okutun veya adresi açın</h3>
         <p class="live-url" data-page="atolye.html">atolye.html</p>
         <p style="margin-top:1.2em"><a class="btn" href="atolye.html" target="_blank" rel="noopener">Atölyeyi aç →</a></p>
         <p class="small muted" style="margin-top:1em">⏱️ 30–40 dakika · İlerleme cihazınızda kaydedilir</p>
@@ -884,7 +888,7 @@ mesajlar = [{<span class="s">"role"</span>: <span class="s">"user"</span>,
 </section>
 
 <!-- ============ 26+. YZ SİMÜLASYONU ============ -->
-<section class="slide">
+<section id="simulasyon" class="slide">
   <div class="inner">
     <div class="kicker reveal">Uygulama · Simülasyon</div>
     <h2 class="reveal">🧪 <span class="grad">YZ Simülasyonu</span>: İçeriden nasıl çalışıyor?</h2>
@@ -896,7 +900,7 @@ mesajlar = [{<span class="s">"role"</span>: <span class="s">"user"</span>,
       <div class="card reveal"><span class="ico">🧠</span><h3>5 · Beyin ve nöron</h3><p class="small">Ağırlıklarla oynayarak bir yapay nöronun nasıl karar verdiğini görün.</p></div>
       <div class="card reveal"><span class="ico">📈</span><h3>6 · Makine nasıl öğrenir?</h3><p class="small">Gradyan inişi ve k-en yakın komşu, canlı.</p></div>
       <div class="card reveal"><span class="ico">💬</span><h3>7 · LLM</h3><p class="small">Minik bir dil modelini eğitin, kelime kelime cevap ürettirin, halüsinasyonu yakalayın.</p></div>
-      <div class="card reveal accent center"><span class="ico">🔗</span><h3>Adres</h3><p class="small live-url" data-page="simulasyon.html">simulasyon.html</p><p style="margin-top:.8em"><a class="btn sm" href="simulasyon.html" target="_blank" rel="noopener">Simülasyonu aç →</a></p></div>
+      <div class="card reveal accent center"><img class="qr-img sm" src="qr/simulasyon.svg" alt="YZ Simülasyonu için QR kod" width="120" height="120"><p class="small live-url" data-page="simulasyon.html">simulasyon.html</p><p style="margin-top:.8em"><a class="btn sm" href="simulasyon.html" target="_blank" rel="noopener">Simülasyonu aç →</a></p></div>
     </div>
   </div>
   <aside class="notes">İstasyonları sırayla canlı gösterin ya da öğrencilere 20 dakika serbest keşif verin. 2. istasyonda “Namazın farzları nelerdir?” sorusunu mutlaka deneyin: belgede olmayan bilgide RAG'in “bilgi yok” demesi en önemli mesajdır. 7. istasyonda sıcaklığı yükseltip uydurma cümle yakalatın.</aside>
@@ -1549,7 +1553,7 @@ gr.<span class="f">ChatInterface</span>(<span class="k">lambda</span> mesaj, gec
 </section>
 
 <!-- ============ 35. QUIZ ============ -->
-<section class="slide">
+<section id="sinav" class="slide">
   <div class="inner quiz">
     <div class="quiz-top">
       <div><div class="kicker">Mini sınav</div><h2 style="margin:0">Ne öğrendik? 🧠</h2></div>
@@ -1576,7 +1580,7 @@ gr.<span class="f">ChatInterface</span>(<span class="k">lambda</span> mesaj, gec
 </section>
 
 <!-- ============ 37. TEŞEKKÜR ============ -->
-<section class="slide cover">
+<section id="sorular" class="slide cover">
   <div class="inner">
     <div class="kicker reveal" style="justify-content:center">Teşekkürler</div>
     <h1 class="reveal"><span class="grad">Sorular?</span></h1>
@@ -1598,19 +1602,28 @@ gr.<span class="f">ChatInterface</span>(<span class="k">lambda</span> mesaj, gec
 <div class="brand">İlim Yayma Cemiyeti · <b>Çanakkale</b></div>
 <div class="hud">
   <button id="bPrev" title="Önceki (←)">‹</button>
-  <span class="count" id="count">1 / 1</span>
+  <button id="bToc" title="İçindekiler (T)">☰</button>
+  <label class="count" title="Slayt numarası yazıp Enter'a basın"><input id="slideNo" inputmode="numeric" autocomplete="off" aria-label="Slayt numarası" value="1"><span id="count">/ 1</span></label>
   <button id="bNext" title="Sonraki (→)">›</button>
   <button id="bOver" title="Genel bakış (O)">▦</button>
   <button id="bFull" title="Tam ekran (F)">⛶</button>
   <button id="bHelp" title="Yardım (?)">?</button>
 </div>
 <div class="notes-panel" id="notes"></div>
+<div class="jump" id="jump" aria-live="polite"></div>
+<div class="resume" id="resume" role="status"><span id="resumeTxt"></span><button class="btn sm" id="resumeGo">Devam et</button><button class="btn ghost sm" id="resumeNo">Baştan başla</button></div>
+<div class="toc" id="toc" role="dialog" aria-label="İçindekiler"><div class="toc-box">
+  <div class="toc-head"><h3>☰ İçindekiler</h3><input id="tocQ" placeholder="Slayt ara: RAG, prompt, etik… veya numara" autocomplete="off"><button class="btn ghost sm" id="tocX">Kapat · Esc</button></div>
+  <div class="toc-list" id="tocList"></div>
+</div></div>
 <div class="help" id="help"><div class="card">
   <h3 style="color:var(--gold2)">⌨️ Kısayollar</h3>
   <p><kbd>→</kbd><kbd>Boşluk</kbd> Sonraki slayt</p>
   <p><kbd>←</kbd> Önceki slayt</p>
   <p><kbd>Home</kbd><kbd>End</kbd> İlk / son slayt</p>
   <p><kbd>F</kbd> Tam ekran</p>
+  <p><kbd>T</kbd> İçindekiler: slayt ara ve git</p>
+  <p><kbd>2</kbd><kbd>5</kbd><kbd>Enter</kbd> 25. slayta git (veya sağ alttaki kutuya yazın)</p>
   <p><kbd>O</kbd> Genel bakış (tüm slaytlar)</p>
   <p><kbd>N</kbd> Konuşmacı notları</p>
   <p><kbd>?</kbd> Bu pencere · <kbd>Esc</kbd> kapat</p>

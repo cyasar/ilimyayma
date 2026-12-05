@@ -9,6 +9,7 @@
   const slides = $$('.slide');
   const total = slides.length;
   let cur = 0;
+  const SAVE = 'ilimyayma-sunum-slayt';
   const hooks = {};           // slayt index -> fonksiyon (slayt açıldığında)
   const onShow = (el, fn) => { const i = slides.indexOf(el.closest('.slide')); if (i > -1) (hooks[i] ||= []).push(fn); };
 
@@ -19,7 +20,9 @@
       s.classList.toggle('prev', i < n);
     });
     cur = n;
-    $('#count').textContent = `${n + 1} / ${total}`;
+    $('#count').textContent = `/ ${total}`;
+    if (document.activeElement !== $('#slideNo')) $('#slideNo').value = n + 1;
+    try { localStorage.setItem(SAVE, n); } catch {}
     $('#progress').style.width = `${((n + 1) / total) * 100}%`;
     slides[n].scrollTop = 0;
     if (!fromHash) history.replaceState(null, '', '#' + (n + 1));
@@ -28,12 +31,42 @@
     (hooks[n] || []).forEach(f => f());
   }
   const next = () => go(cur + 1);
+
+  /* ---------------- Slayt bulma: başlıklar, bölümler, isimli bağlantılar ---------------- */
+  // Bölüm kapaklarına otomatik kimlik: #bolum-1 … #bolum-9
+  slides.forEach(sl => {
+    const m = sl.classList.contains('cover') && ($('.kicker', sl)?.textContent || '').match(/Bölüm\s+(\d+)/);
+    if (m && !sl.id) sl.id = 'bolum-' + m[1];
+  });
+  const clean = t => (t || '').replace(/\s+/g, ' ').trim();
+  let section = 'Giriş';
+  const INFO = slides.map((sl, i) => {
+    const h = $('h1, h2', sl), k = $('.kicker', sl);
+    if (/^bolum-/.test(sl.id)) section = clean(k?.textContent) + ' · ' + clean(h?.textContent);
+    return { i, title: clean(h?.textContent) || clean($('.arabic', sl)?.textContent) || `Slayt ${i + 1}`, kicker: clean(k?.textContent), section: i === 0 ? 'Giriş' : section, cover: sl.classList.contains('cover') };
+  });
+  const fold = t => t.toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  // Adres çubuğu: #25 (numara) veya #bolum-6, #atolye, #simulasyon (isim)
+  function fromHash() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (/^\d+$/.test(h)) return +h - 1;
+    const el = h && document.getElementById(h);
+    const i = el ? slides.indexOf(el.closest('.slide')) : -1;
+    return i > -1 ? i : 0;
+  }
   const prev = () => go(cur - 1);
 
   const isTyping = e => ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName);
   document.addEventListener('keydown', e => {
-    if (isTyping(e)) { if (e.key === 'Escape') e.target.blur(); return; }
+    if (isTyping(e)) { if (e.key === 'Escape') { e.target.blur(); if (e.target.id === 'tocQ') toc(false); } return; }
     const k = e.key;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // Numara yaz + Enter: o slayta git (PowerPoint gibi)
+    if (/^[0-9]$/.test(k)) { typed(numBuf + k); return; }
+    if (numBuf && k === 'Enter') { e.preventDefault(); const n = +numBuf; typed(''); go(n - 1); return; }
+    if (numBuf && k === 'Backspace') { e.preventDefault(); typed(numBuf.slice(0, -1)); return; }
+    if (k === 'Enter' && e.target.closest?.('[data-go]')) { e.preventDefault(); goId(e.target.closest('[data-go]').dataset.go); return; }
+    if (k === 't' || k === 'T') { e.preventDefault(); toc(!$('#toc').classList.contains('show')); return; }
     if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); if (document.body.classList.contains('overview')) toggleOverview(); else next(); }
     else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); prev(); }
     else if (k === 'Home') go(0);
@@ -42,7 +75,7 @@
     else if (k === 'o' || k === 'O') toggleOverview();
     else if (k === 'n' || k === 'N') $('#notes').classList.toggle('show');
     else if (k === '?') $('#help').classList.toggle('show');
-    else if (k === 'Escape') { $('#help').classList.remove('show'); $('#notes').classList.remove('show'); document.body.classList.remove('overview'); }
+    else if (k === 'Escape') { toc(false); typed(''); $('#help').classList.remove('show'); $('#notes').classList.remove('show'); document.body.classList.remove('overview'); }
   });
 
   // Boş alana tıklayınca ilerle (etkileşimli öğelere değil)
@@ -52,7 +85,9 @@
       if (s) { document.body.classList.remove('overview'); go(slides.indexOf(s)); }
       return;
     }
-    if (e.target.closest('button,a,input,select,textarea,label,.card,.hud,.nwp,canvas,.prompt-box,pre,table,.quiz,.help,.notes-panel,#attn,.chips,.loop')) return;
+    const goCard = e.target.closest('[data-go]');
+    if (goCard) { goId(goCard.dataset.go); return; }
+    if (e.target.closest('button,a,input,select,textarea,label,.card,.hud,.nwp,canvas,.prompt-box,pre,table,.quiz,.help,.notes-panel,.toc,#attn,.chips,.loop')) return;
     if (window.getSelection().toString()) return;
     next();
   });
@@ -84,7 +119,67 @@
   $('#bOver').onclick = toggleOverview;
   $('#bHelp').onclick = () => $('#help').classList.toggle('show');
   $('#help').onclick = () => $('#help').classList.remove('show');
-  window.addEventListener('hashchange', () => go((parseInt(location.hash.slice(1)) || 1) - 1, true));
+  window.addEventListener('hashchange', () => go(fromHash(), true));
+
+  /* ---------------- Slayta git: numara, içindekiler, bağlantı ---------------- */
+  let numBuf = '', numT;
+  function typed(v) {
+    numBuf = v; clearTimeout(numT);
+    const j = $('#jump');
+    if (!v) { j.classList.remove('show'); return; }
+    const n = +v, ok = n >= 1 && n <= total;
+    j.innerHTML = `Slayt <b>${v}</b> ${ok ? `· ${INFO[n - 1].title.slice(0, 48)} <kbd>Enter</kbd>` : `<span class="muted">(1–${total})</span>`}`;
+    j.classList.add('show');
+    numT = setTimeout(() => typed(''), 2500);
+  }
+  function goId(id) { const el = document.getElementById(id); if (el) go(slides.indexOf(el)); }
+
+  function tocRender(q = '') {
+    const f = fold(q.trim()), num = /^\d+$/.test(q.trim()) ? +q.trim() : 0;
+    let last = '', html = '', first = -1;
+    INFO.forEach(s => {
+      const hit = !f || (num ? s.i + 1 === num : fold(`${s.title} ${s.kicker} ${s.section}`).includes(f));
+      if (!hit) return;
+      if (first < 0) first = s.i;
+      if (s.section !== last && !f) { html += `<div class="toc-sec">${s.section}</div>`; last = s.section; }
+      html += `<button class="toc-item${s.i === cur ? ' cur' : ''}${s.cover ? ' cov' : ''}" data-i="${s.i}"><span class="n">${s.i + 1}</span><span class="t">${s.title.replace(/</g, '&lt;')}${f && s.kicker ? `<small>${s.kicker.replace(/</g, '&lt;')}</small>` : ''}</span></button>`;
+    });
+    $('#tocList').innerHTML = html || '<p class="muted" style="padding:1em">Eşleşen slayt yok.</p>';
+    $('#tocList').dataset.first = first;
+  }
+  function toc(open) {
+    $('#toc').classList.toggle('show', open);
+    if (open) {
+      $('#tocQ').value = ''; tocRender();
+      setTimeout(() => { $('#tocQ').focus(); $('.toc-item.cur')?.scrollIntoView({ block: 'center' }); }, 30);
+    } else if (document.activeElement === $('#tocQ')) $('#tocQ').blur();
+  }
+  $('#tocQ').addEventListener('input', e => tocRender(e.target.value));
+  $('#tocQ').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { const i = +$('#tocList').dataset.first; if (i > -1) { toc(false); go(i); } }
+    if (e.key === 'ArrowDown') { e.preventDefault(); $('.toc-item')?.focus(); }
+  });
+  $('#tocList').addEventListener('click', e => { const b = e.target.closest('.toc-item'); if (b) { toc(false); go(+b.dataset.i); } });
+  $('#tocList').addEventListener('keydown', e => {
+    const b = e.target.closest('.toc-item'); if (!b) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); (b.nextElementSibling?.classList.contains('toc-sec') ? b.nextElementSibling.nextElementSibling : b.nextElementSibling)?.focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); const p = b.previousElementSibling?.classList.contains('toc-sec') ? b.previousElementSibling.previousElementSibling : b.previousElementSibling; (p || $('#tocQ')).focus(); }
+    if (e.key === 'Escape') toc(false);
+    e.stopPropagation();
+  });
+  $('#toc').addEventListener('click', e => { if (e.target.id === 'toc') toc(false); });
+  $('#tocX').onclick = () => toc(false);
+  $('#bToc').onclick = () => toc(true);
+  // Sağ alttaki kutuya numara yazıp Enter
+  const sn = $('#slideNo');
+  sn.addEventListener('focus', () => sn.select());
+  sn.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { const n = parseInt(sn.value, 10); if (n >= 1 && n <= total) { go(n - 1); sn.blur(); } else { sn.classList.add('err'); setTimeout(() => sn.classList.remove('err'), 600); } }
+    if (e.key === 'Escape') { sn.value = cur + 1; }
+    e.stopPropagation();
+  });
+  sn.addEventListener('input', () => { sn.value = sn.value.replace(/\D/g, '').slice(0, 3); });
+  sn.addEventListener('blur', () => { sn.value = cur + 1; });
 
   /* ---------------- Kapak: sinir ağı arka planı ---------------- */
   (function neural() {
@@ -557,5 +652,17 @@ Kendini kısaca tanıt, neler yapabileceğini 3 maddeyle söyle ve kullanıcıya
   });
 
   /* ---------------- Başlat ---------------- */
-  go((parseInt(location.hash.slice(1)) || 1) - 1, true);
+  // Kaldığınız yerden devam (adres çubuğunda slayt belirtilmemişse)
+  let saved = -1;
+  try { saved = parseInt(localStorage.getItem(SAVE), 10); } catch {}
+  go(fromHash(), true);
+  if (!location.hash && saved > 0 && saved < total) {
+    const r = $('#resume');
+    $('#resumeTxt').innerHTML = `Kaldığınız yer: <b>Slayt ${saved + 1}</b> · ${INFO[saved].title.slice(0, 40).replace(/</g, '&lt;')}`;
+    r.classList.add('show');
+    const hide = () => r.classList.remove('show');
+    $('#resumeGo').onclick = () => { hide(); go(saved); };
+    $('#resumeNo').onclick = hide;
+    setTimeout(hide, 15000);
+  }
 })();

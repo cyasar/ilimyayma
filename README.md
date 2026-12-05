@@ -20,12 +20,16 @@ Saf HTML, CSS ve JavaScript ile yazılmıştır. Kurulum, sunucu veya derleme ge
 | `→` `Boşluk` `PageDown` | Sonraki slayt |
 | `←` `PageUp` | Önceki slayt |
 | `Home` / `End` | İlk / son slayt |
+| `T` veya `☰` | İçindekiler: slayt adıyla ara ve git |
+| Numara + `Enter` | O slayta git (ör. `2` `5` `Enter`); sağ alttaki kutuya da yazılabilir |
 | `F` | Tam ekran |
 | `O` | Genel bakış (tüm slaytlar) |
 | `N` | Konuşmacı notları |
 | `?` | Yardım |
 
-Adres çubuğundaki `#12` gibi bir ek doğrudan o slayta götürür. Sunum kumandaları desteklenir.
+Doğrudan bağlantılar: `#12` (slayt numarası), `#bolum-1` … `#bolum-9` (bölüm kapakları), `#gundem`, `#atolye`, `#simulasyon`, `#sinav`, `#sorular`. İsimli bağlantılar slayt eklense de bozulmaz. Gündem slaytındaki kartlar tıklanınca ilgili bölüme gider.
+
+Sunum son açık kalan slaytı hatırlar; yeniden açıldığında “Kaldığınız yerden devam” seçeneği sunar. Kapakta sitenin, atölye ve simülasyon slaytlarında ise o sayfaların QR kodu vardır (`qr/` klasörü). Sunum kumandaları desteklenir.
 
 ## Yayınlama (GitHub Pages)
 
