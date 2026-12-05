@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Atölyesi · Yapay Zekâ ve İlahiyat</title>
+<meta name="description" content="İlahiyat öğrencileri için uygulamalı prompt yazma atölyesi: görevleri çözün, sistem prompt'unuzu anında kontrol etsin.">
+<meta name="theme-color" content="#0a0f1f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230a0f1f'/%3E%3Cpath d='M50 12 L60 40 L88 50 L60 60 L50 88 L40 60 L12 50 L40 40 Z' fill='none' stroke='%23e0b354' stroke-width='6'/%3E%3Ccircle cx='50' cy='50' r='9' fill='%232fc4b2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="atolye.css">
+</head>
+<body class="lab">
+<div class="pattern"></div>
+
+<header class="lab-top">
+  <a class="lab-back" href="index.html" title="Sunuma dön">‹ Sunum</a>
+  <div class="lab-title"><span class="grad">Prompt Atölyesi</span><small>Yapay Zekâ ve İlahiyat</small></div>
+  <div class="lab-score" title="Toplam puan"><b id="totScore">0</b><small>/ 100</small></div>
+</header>
+<div class="lab-progress"><div id="totBar"></div></div>
+
+<main class="lab-main">
+
+  <!-- Giriş ekranı -->
+  <section id="intro" class="lab-card intro">
+    <div class="kicker">Uygulama · 30–40 dakika</div>
+    <h1>Prompt yazmayı <span class="grad">yaparak</span> öğrenin</h1>
+    <p class="lead">8 görev sizi bekliyor. Her görevde bir senaryo var: prompt'unuzu yazın, <b>“Kontrol et”</b>e basın. Sistem prompt'unuzu o göreve özel ölçütlerle inceler, eksikleri ipuçlarıyla gösterir.</p>
+    <ul class="clean">
+      <li>İlk iki görev ısınma: hazır prompt'ları değerlendireceksiniz.</li>
+      <li>Sonraki altı görevde kendi prompt'unuzu yazacaksınız.</li>
+      <li>Her görevi istediğiniz kadar düzeltebilirsiniz. İlerlemeniz bu cihazda kaydedilir.</li>
+      <li>Bitirince katılım belgenizi ve öğretmeninize ileteceğiniz sonuç kodunuzu alırsınız.</li>
+    </ul>
+    <div class="field" style="max-width:420px;margin-top:1.2em">
+      <label for="stName">Adınız soyadınız <span class="muted">(belge için)</span></label>
+      <input id="stName" autocomplete="name" placeholder="Ör. Ayşe Yılmaz" maxlength="60">
+    </div>
+    <div class="row">
+      <button class="btn" id="startBtn">Başla →</button>
+      <button class="btn ghost sm" id="resetBtn">İlerlemeyi sıfırla</button>
+    </div>
+    <p class="small muted" style="margin-top:1em">ℹ️ Kontrol, anahtar kelime ve yapı denetimi yapan bir yardımcıdır; yapay zekâ değildir. Puanı yüksek olan prompt'u gerçek bir YZ aracında deneyip çıktıya bakmak, asıl sınavdır.</p>
+  </section>
+
+  <!-- Görev ekranı -->
+  <section id="mission" class="hidden">
+    <nav class="m-nav" id="mNav" aria-label="Görevler"></nav>
+
+    <article class="lab-card">
+      <div class="m-head">
+        <div>
+          <div class="kicker" id="mKicker"></div>
+          <h2 id="mTitle"></h2>
+        </div>
+        <div class="stars" id="mStars" aria-label="Yıldız"></div>
+      </div>
+      <div class="scenario" id="mScenario"></div>
+
+      <!-- Yazma görevi -->
+      <div id="writeBox" class="hidden">
+        <div class="given hidden" id="mGiven"></div>
+        <label class="lbl" for="mInput" style="color:var(--gold2)">✍️ Prompt'unuz</label>
+        <textarea id="mInput" class="pchk-in" spellcheck="false" placeholder="Prompt'unuzu buraya yazın…"></textarea>
+        <div class="row between">
+          <span class="small muted" id="mCount">0 kelime</span>
+          <span class="row">
+            <button class="btn ghost sm" id="hintBtn">💡 İpucu</button>
+            <button class="btn ghost sm" id="copyBtn">📋 Kopyala</button>
+            <button class="btn" id="checkBtn">✔ Kontrol et</button>
+          </span>
+        </div>
+      </div>
+
+      <!-- Seçmeli görev -->
+      <div id="choiceBox" class="hidden">
+        <div class="opts" id="mOpts"></div>
+        <div class="row" style="justify-content:flex-end"><button class="btn" id="choiceBtn">✔ Kontrol et</button></div>
+      </div>
+
+      <div class="feedback hidden" id="mFb" aria-live="polite"></div>
+
+      <div class="model hidden" id="mModel">
+        <span class="lbl" style="color:var(--green)">✅ Örnek çözüm</span>
+        <div class="prompt-box good" id="mModelText"></div>
+        <p class="small muted" style="margin-top:.6em">Tek doğru cevap yoktur; örnek çözüm, ölçütlerin nasıl karşılanabileceğini gösterir.</p>
+      </div>
+
+      <div class="row between m-foot">
+        <button class="btn ghost" id="prevBtn">← Önceki</button>
+        <button class="btn ghost sm" id="modelBtn" disabled>👁️ Örnek çözümü göster</button>
+        <button class="btn" id="nextBtn">Sonraki →</button>
+      </div>
+    </article>
+  </section>
+
+  <!-- Sonuç ekranı -->
+  <section id="result" class="hidden">
+    <div class="lab-card cert" id="cert">
+      <div class="bism">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّح۪يمِ</div>
+      <div class="kicker" style="justify-content:center">Katılım Belgesi</div>
+      <h2 id="cName">—</h2>
+      <p class="lead center">“Yapay Zekâ ve İlahiyat” seminerinin <b>Prompt Atölyesi</b>ni tamamlamıştır.</p>
+      <div class="cert-score"><b id="cScore">0</b><span>/ 100</span></div>
+      <div class="cert-badge" id="cBadge"></div>
+      <table class="cmp cert-table" id="cTable"></table>
+      <p class="small muted center" style="margin-top:1em"><span id="cDate"></span> · Sonuç kodu: <code id="cCode"></code></p>
+      <p class="small muted center">İlim Yayma Cemiyeti · Çanakkale Şubesi</p>
+    </div>
+    <div class="row center no-print">
+      <button class="btn" id="shareBtn">📤 Sonucu kopyala (öğretmene gönder)</button>
+      <button class="btn ghost" id="printBtn">🖨️ Belgeyi yazdır / PDF</button>
+      <button class="btn ghost" id="backBtn">← Görevlere dön</button>
+    </div>
+    <p class="small muted center no-print" id="shareMsg"></p>
+  </section>
+</main>
+
+<script src="atolye.js"></script>
+</body>
+</html>

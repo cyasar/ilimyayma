@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YZ Simülasyonu · Yapay Zekâ ve İlahiyat</title>
+<meta name="description" content="Etkileşimli simülasyon: Bir YZ asistanı nasıl kurulur, bir PDF nasıl öğrenilir, RAG ile fine-tuning farkı, yapay nöron, makine öğrenmesi ve büyük dil modelleri.">
+<meta name="theme-color" content="#0a0f1f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230a0f1f'/%3E%3Cpath d='M50 12 L60 40 L88 50 L60 60 L50 88 L40 60 L12 50 L40 40 Z' fill='none' stroke='%23e0b354' stroke-width='6'/%3E%3Ccircle cx='50' cy='50' r='9' fill='%232fc4b2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="atolye.css">
+<link rel="stylesheet" href="simulasyon.css">
+</head>
+<body class="lab sim">
+<div class="pattern"></div>
+
+<header class="lab-top">
+  <a class="lab-back" href="index.html" title="Sunuma dön">‹ Sunum</a>
+  <div class="lab-title"><span class="grad">YZ Simülasyonu</span><small>Yapay zekâ içeriden nasıl çalışır?</small></div>
+  <a class="lab-back" href="atolye.html" title="Prompt Atölyesi">Atölye ›</a>
+</header>
+
+<nav class="st-nav" id="stNav" aria-label="İstasyonlar">
+  <button data-s="0">1 · Asistanın parçaları</button>
+  <button data-s="1">2 · Bir PDF'in yolculuğu</button>
+  <button data-s="2">3 · Bilginin anatomisi</button>
+  <button data-s="3">4 · RAG mı, Fine-Tuning mi?</button>
+  <button data-s="4">5 · Beyin ve yapay nöron</button>
+  <button data-s="5">6 · Makine nasıl öğrenir?</button>
+  <button data-s="6">7 · LLM nasıl öğrenir, nasıl cevaplar?</button>
+</nav>
+
+<main class="lab-main sim-main">
+
+<!-- =============== 1. ASİSTANIN PARÇALARI =============== -->
+<section class="station" data-st="0">
+  <div class="kicker">İstasyon 1 · Kendi YZ asistanınızı oluşturmak</div>
+  <h1>Bir asistan için <span class="grad">ne gerekir?</span></h1>
+  <p class="lead">Bir YZ asistanı beş parçanın birleşimidir. Parçaları tek tek takın ve aynı soruya verilen cevabın nasıl değiştiğini izleyin.</p>
+  <div class="parts" id="parts"></div>
+  <div class="lab-card" style="margin-top:1.4em">
+    <span class="lbl" style="color:var(--gold2)">🧑‍🎓 Öğrencinin isteği</span>
+    <div class="ask">“Kıyasın rükünlerini <b>ders kitabımıza göre</b> açıkla ve yarın saat 10.00 için bana <b>tekrar hatırlatması</b> kur.”</div>
+    <span class="lbl" style="color:var(--green);margin-top:1em">🤖 Asistanın cevabı <span class="muted small">(simülasyon)</span></span>
+    <div class="answer" id="partsAns"></div>
+    <div class="chips" id="partsMissing"></div>
+  </div>
+  <div class="callout teal"><p>🧩 <b>Formül:</b> Asistan = <b>Beyin</b> (LLM) + <b>Kimlik</b> (talimat) + <b>Kütüphane</b> (RAG) + <b>Eller</b> (araçlar/MCP) + <b>Hafıza</b>. Kodsuz platformlarda (Claude Projects, GPTs, Gems) ilk üçünü birkaç dakikada kurabilirsiniz.</p></div>
+</section>
+
+<!-- =============== 2. PDF'İN YOLCULUĞU =============== -->
+<section class="station" data-st="1">
+  <div class="kicker">İstasyon 2 · Bir PDF'i YZ'ye “öğretmek”</div>
+  <h1>Bir PDF'in <span class="grad">yolculuğu</span></h1>
+  <p class="lead">Elimizde 2 sayfalık örnek bir ders notu var. Asistan bu belgeyi hangi aşamalardan geçirerek kullanılabilir hâle getirir? Adım adım ilerleyin.</p>
+  <div class="pipe" id="pipe"></div>
+  <div class="lab-card step-card">
+    <div class="m-head"><div><div class="kicker" id="pKick"></div><h2 id="pTitle"></h2></div></div>
+    <p id="pDesc" class="pdesc"></p>
+    <div id="pBody"></div>
+    <div class="row between m-foot">
+      <button class="btn ghost" id="pPrev">← Önceki adım</button>
+      <button class="btn" id="pNext">Sonraki adım →</button>
+    </div>
+  </div>
+</section>
+
+<!-- =============== 3. BİLGİNİN ANATOMİSİ =============== -->
+<section class="station" data-st="2">
+  <div class="kicker">İstasyon 3 · Öğrenilen bilgi neye benzer?</div>
+  <h1>Bilginin <span class="grad">anatomisi</span></h1>
+  <p class="lead">YZ bilgiyi iki farklı yerde tutar: <b>dışarıdaki kütüphanede</b> (RAG) veya <b>modelin ağırlıklarında</b> (eğitim / fine-tuning). İkisi de “öğrenmek”tir ama bambaşka şekillerde.</p>
+  <div class="grid g2 anat">
+    <div class="lab-card">
+      <h3>📚 Kütüphanedeki bilgi <span class="tag teal">RAG</span></h3>
+      <p class="small muted">Bir parça (chunk) kaydı. Parçaların üzerine gelin veya dokunun:</p>
+      <div class="rec" id="rec"></div>
+      <div class="rec-note" id="recNote">Bir alanın üzerine gelin.</div>
+    </div>
+    <div class="lab-card">
+      <h3>🧠 Modelin içindeki bilgi <span class="tag gold">Ağırlıklar</span></h3>
+      <p class="small muted">Model metni saklamaz; milyarlarca sayıya (ağırlığa) <b>örüntü</b> olarak dağıtır. Bir kavram seçin:</p>
+      <div class="chips" id="wChips" style="margin-top:.4em"></div>
+      <canvas id="wGrid" class="wgrid"></canvas>
+      <p class="small muted" id="wNote">Aynı ağırlıklar birçok kavramda birlikte görev alır. Bu yüzden model kaynağını gösteremez ve bazen bilgileri karıştırır.</p>
+    </div>
+  </div>
+  <table class="cmp" style="margin-top:1.4em">
+    <tr><th></th><th>📚 Kütüphanede (RAG)</th><th>🧠 Ağırlıklarda (eğitim)</th><th>👤 İnsan benzetmesi</th></tr>
+    <tr><td>Nasıl saklanır?</td><td>Metin + vektör + künye</td><td>Dağınık sayısal örüntü</td><td>Kütüphane ↔ hafızadaki ezber</td></tr>
+    <tr><td>Kaynak gösterir mi?</td><td>✅ Evet, sayfasıyla</td><td>❌ Hayır</td><td>Muhakkik ↔ ezberden konuşan</td></tr>
+    <tr><td>Güncellemek</td><td>✅ Dosyayı değiştir, bitti</td><td>⚠️ Yeniden eğitim gerekir</td><td>Kitabı yenilemek ↔ yeniden ezberlemek</td></tr>
+    <tr><td>Hata türü</td><td>Yanlış pasajı bulmak</td><td>Akıcı ama uydurma cevap</td><td>Yanlış sayfa ↔ karıştırılmış rivayet</td></tr>
+  </table>
+</section>
+
+<!-- =============== 4. RAG vs FT =============== -->
+<section class="station" data-st="3">
+  <div class="kicker">İstasyon 4 · Aynı soru, iki yöntem</div>
+  <h1><span class="grad">RAG</span> mı, <span class="grad2">Fine-Tuning</span> mi?</h1>
+  <p class="lead">İki asistan kuralım. Birine belge veriyoruz (RAG), diğerini örneklerle yeniden eğitiyoruz (fine-tuning). Sonra ikisine de aynı soruları soralım.</p>
+  <div class="grid g2">
+    <div class="lab-card">
+      <h3>📚 Asistan A · RAG</h3>
+      <p class="small">Belgeyi parçalara ayırır, vektörleştirir ve her soruda arama yapar.</p>
+      <div class="row"><button class="btn sm" id="ragIdx">1 · Belgeyi indeksle</button><label class="tgl"><input type="checkbox" id="docUpd"> Belgeyi güncelle (yeni dönem)</label></div>
+      <div class="mini-log" id="ragLog">Henüz belge yok.</div>
+    </div>
+    <div class="lab-card">
+      <h3>🎛️ Asistan B · Fine-Tuning</h3>
+      <p class="small">200 “soru → ideal cevap” örneğiyle modelin ağırlıkları yeniden ayarlanır.</p>
+      <div class="row"><button class="btn sm" id="ftTrain">1 · Eğitimi başlat</button><span class="small muted" id="ftEpoch"></span></div>
+      <canvas id="ftLoss" class="loss"></canvas>
+    </div>
+  </div>
+  <div class="lab-card" style="margin-top:1.2em">
+    <span class="lbl" style="color:var(--gold2)">2 · Bir soru seçin</span>
+    <div class="chips" id="qChips" style="margin-top:.2em"></div>
+    <div class="vs" style="margin-top:1em">
+      <div><span class="lbl" style="color:#8ff0e3">📚 A · RAG cevabı</span><div class="answer" id="ansRag"></div></div>
+      <div><span class="lbl" style="color:#cfc8ff">🎛️ B · Fine-Tuning cevabı</span><div class="answer" id="ansFt"></div></div>
+    </div>
+    <div class="callout" id="rfLesson" style="margin-top:1.2em"><p>👆 Önce iki asistanı hazırlayın, sonra soruları sırayla deneyin.</p></div>
+  </div>
+</section>
+
+<!-- =============== 5. BEYİN & NÖRON =============== -->
+<section class="station" data-st="4">
+  <div class="kicker">İstasyon 5 · YZ beyni nasıl taklit eder?</div>
+  <h1>Biyolojik nörondan <span class="grad">yapay nörona</span></h1>
+  <div class="grid g2">
+    <div class="lab-card">
+      <svg viewBox="0 0 420 210" class="neuron-svg" aria-label="Biyolojik nöron">
+        <g stroke="#9a8cff" stroke-width="3" fill="none" stroke-linecap="round">
+          <path d="M70 105 L20 60 M70 105 L15 105 M70 105 L20 150 M45 82 L30 50 M42 128 L28 165"/>
+          <path d="M120 105 C190 105 230 105 330 105" stroke="#2fc4b2" stroke-width="5"/>
+          <path d="M330 105 L380 70 M330 105 L390 105 M330 105 L380 140" stroke="#e0b354"/>
+        </g>
+        <circle cx="95" cy="105" r="30" fill="rgba(154,140,255,.25)" stroke="#9a8cff" stroke-width="3"/>
+        <circle cx="95" cy="105" r="9" fill="#cfc8ff"/>
+        <g fill="#e0b354"><circle cx="380" cy="70" r="5"/><circle cx="390" cy="105" r="5"/><circle cx="380" cy="140" r="5"/></g>
+        <circle class="spark" r="6" fill="#f5d48a"><animateMotion dur="2.2s" repeatCount="indefinite" path="M20 60 L70 105 L330 105 L390 105"/></circle>
+        <g fill="#d6dcf0" font-size="13" font-family="Inter" font-weight="700">
+          <text x="2" y="30">Dendrit</text><text x="68" y="160">Hücre gövdesi</text><text x="200" y="92">Akson</text><text x="330" y="180">Sinaps</text>
+        </g>
+      </svg>
+      <table class="cmp small-t">
+        <tr><th>Beyin</th><th>Yapay sinir ağı</th></tr>
+        <tr><td>Dendrit: sinyal alır</td><td>Girdi (x)</td></tr>
+        <tr><td>Sinaps gücü</td><td>Ağırlık (w): öğrenilen sayı</td></tr>
+        <tr><td>Hücre gövdesi: toplar</td><td>Toplam: Σ w·x + b</td></tr>
+        <tr><td>Eşik aşılınca ateşler</td><td>Aktivasyon fonksiyonu</td></tr>
+        <tr><td>Öğrenme = sinapsların güçlenmesi</td><td>Eğitim = ağırlıkların ayarlanması</td></tr>
+      </table>
+      <p class="small muted" style="margin-top:.8em">⚠️ Benzetme ilham düzeyindedir: Yapay nöron, gerçek nöronun çok basitleştirilmiş matematiksel bir modelidir. İnsan beyninde ~86 milyar nöron vardır; büyük bir LLM'de ise milyarlarca ağırlık bulunur, ama ikisi aynı şekilde çalışmaz.</p>
+    </div>
+    <div class="lab-card">
+      <h3>🔬 Kendi nöronunuzu ayarlayın</h3>
+      <p class="small">Soru: <b>“Bu rivayeti ödevimde kaynak olarak kullanayım mı?”</b> Girdileri ve ağırlıkları değiştirin.</p>
+      <div id="neuron"></div>
+      <div class="n-out">
+        <div class="n-sum" id="nSum"></div>
+        <div class="n-meter"><div id="nBar"></div></div>
+        <div class="n-dec" id="nDec"></div>
+      </div>
+      <div class="row"><button class="btn ghost sm" id="nTrain">🎓 Ağırlıkları bir hocaya göre ayarla</button></div>
+      <p class="small muted" id="nNote" style="margin-top:.6em">Ağırlık büyükse o girdi karara daha çok etki eder. Eğitimde bu ağırlıkları biz değil, veri ayarlar.</p>
+    </div>
+  </div>
+  <div class="lab-card" style="margin-top:1.2em">
+    <h3>🕸️ Nöronlar katman katman: Derin öğrenme</h3>
+    <p class="small">Tek nöron basit kararlar verir. Binlercesi katmanlar hâlinde bağlanınca harflerden kelimelere, kelimelerden anlama doğru giderek daha soyut örüntüler yakalanır.</p>
+    <canvas id="net" class="netc"></canvas>
+  </div>
+</section>
+
+<!-- =============== 6. ML =============== -->
+<section class="station" data-st="5">
+  <div class="kicker">İstasyon 6 · Makine öğrenmesi algoritmaları</div>
+  <h1>Makine nasıl <span class="grad">öğrenir?</span></h1>
+  <p class="lead">Bütün algoritmaların özü aynı döngüdür: <b>tahmin et → hatayı ölç → ağırlıkları biraz düzelt → tekrarla.</b></p>
+  <div class="chips" id="mlTabs"><button class="btn sm" data-t="reg">📈 Doğrusal regresyon</button><button class="btn sm ghost" data-t="knn">👥 k-En yakın komşu</button></div>
+
+  <div class="lab-card ml-pane" id="pane-reg" style="margin-top:1em">
+    <div class="split-sim">
+      <canvas id="regC" class="mlc"></canvas>
+      <div>
+        <h3>Haftalık çalışma saati → sınav notu</h3>
+        <p class="small">Model bir doğru çizer: <code>not = w × saat + b</code>. Başta rastgele; her adımda hatayı küçültecek yönde <b>w</b> ve <b>b</b>'yi biraz kaydırır (gradyan inişi).</p>
+        <div class="kv"><span>w (eğim)</span><b id="rW"></b><span>b (sabit)</span><b id="rB"></b><span>Ortalama hata</span><b id="rL"></b><span>Adım</span><b id="rS"></b></div>
+        <div class="field"><label>Öğrenme hızı: <span id="lrV"></span></label><input type="range" id="lr" min="5" max="100" step="5" value="30"></div>
+        <div class="row"><button class="btn sm" id="rStep">1 adım</button><button class="btn sm" id="rRun">▶ Eğit</button><button class="btn ghost sm" id="rReset">↺ Sıfırla</button></div>
+        <canvas id="regLoss" class="loss"></canvas>
+        <p class="small muted">Öğrenme hızını çok büyütün: model hedefi aşıp savrulur. Çok küçültün: öğrenme çok yavaşlar.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="lab-card ml-pane hidden" id="pane-knn" style="margin-top:1em">
+    <div class="split-sim">
+      <canvas id="knnC" class="mlc"></canvas>
+      <div>
+        <h3>Bu metin fıkıh mı, tefsir mi?</h3>
+        <p class="small">Her nokta bir paragraf. Yatay eksen: metindeki <b>hüküm terimleri</b> (vacip, mekruh…). Dikey eksen: <b>ayet ve kıraat atıfları</b>. Grafiğe dokunarak yeni bir paragraf ekleyin; model ona en yakın <b>k</b> komşuya bakarak karar verir.</p>
+        <div class="field"><label>k = <span id="kV">3</span></label><input type="range" id="kR" min="1" max="9" step="2" value="3"></div>
+        <div class="answer" id="knnAns">👆 Grafikte bir yere dokunun.</div>
+        <p class="small muted" style="margin-top:.6em">“Bana arkadaşını söyle, sana kim olduğunu söyleyeyim.” k-NN bir şey “ezberlemez”; her kararda örneklere yeniden bakar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =============== 7. LLM =============== -->
+<section class="station" data-st="6">
+  <div class="kicker">İstasyon 7 · Büyük dil modelleri</div>
+  <h1>LLM nasıl <span class="grad">öğrenir</span>, nasıl <span class="grad2">cevap verir?</span></h1>
+  <div class="pipe static">
+    <div><b>1</b>Metin → token</div><div><b>2</b>Token → vektör</div><div><b>3</b>Dikkat katmanları (bağlam)</div><div><b>4</b>Olasılık dağılımı</div><div><b>5</b>Bir token seç</div><div><b>6</b>Ekle ve tekrarla</div>
+  </div>
+  <p class="lead" style="margin-top:1em">Aşağıda 24 cümlelik minicik bir “dil modeli” var. Gerçek LLM trilyonlarca token ve milyarlarca ağırlıkla çalışır, ama ilke aynıdır: <b>okuduklarından “hangi kelimeden sonra ne gelir” istatistiğini öğrenir, cevap verirken de kelime kelime tahmin eder.</b></p>
+  <div class="grid g2">
+    <div class="lab-card">
+      <h3>🎓 A · Eğitim: okumak ve saymak</h3>
+      <div class="corpus" id="corpus"></div>
+      <div class="row"><button class="btn sm" id="lmTrain">▶ Modeli eğit</button><span class="small muted" id="lmStat"></span></div>
+      <p class="small" style="margin-top:.8em">Eğitimden sonra bir kelimeye tıklayın; model o kelimeden sonra ne geleceğini nasıl “düşünüyor”, görün:</p>
+      <div class="chips" id="lmWords"></div>
+      <div id="lmDist" class="dist"></div>
+    </div>
+    <div class="lab-card">
+      <h3>💬 B · Cevap üretmek: kelime kelime</h3>
+      <div class="field"><label>Başlangıç</label><select id="lmStart"></select></div>
+      <div class="field"><label>Sıcaklık (yaratıcılık): <span id="tV">0.7</span></label><input type="range" id="temp" min="0" max="20" value="7"></div>
+      <div class="gen" id="gen"></div>
+      <div id="genDist" class="dist"></div>
+      <div class="row"><button class="btn sm" id="gStep" disabled>Sonraki kelime</button><button class="btn sm" id="gAll" disabled>▶ Cümleyi tamamla</button><button class="btn ghost sm" id="gReset" disabled>↺</button></div>
+      <div class="callout warn" id="halNote" style="margin-top:1em"><p>🎲 Sıcaklığı yükseltip birkaç kez üretin. Model, eğitim metninde <b>hiç geçmeyen</b> ama akıcı cümleler kurabilir. İşte <b>halüsinasyonun</b> kaynağı budur: model doğruyu değil, <b>olası</b> olanı üretir.</p></div>
+    </div>
+  </div>
+  <div class="grid g3" style="margin-top:1.2em">
+    <div class="lab-card"><h3>1 · Ön eğitim</h3><p class="small">Trilyonlarca token okunur, her seferinde “sonraki token”ı tahmin edip hatasına göre ağırlıklar düzeltilir. Burada saymakla yaptığımızı, gerçek model gradyan inişiyle yapar (İstasyon 6).</p></div>
+    <div class="lab-card"><h3>2 · İnce ayar ve hizalama</h3><p class="small">Soru–cevap örnekleri ve insan geri bildirimiyle “yardımcı asistan” davranışı öğretilir. Bilgi değil, davranış eklenir.</p></div>
+    <div class="lab-card"><h3>3 · Bağlam ve dikkat</h3><p class="small">Bizim mini model yalnızca bir önceki kelimeye bakıyor. Gerçek LLM, <b>dikkat</b> mekanizmasıyla sorudaki ve belgedeki tüm kelimelere birlikte bakar. RAG'de verdiğimiz pasajlar da bu bağlama girer.</p></div>
+  </div>
+</section>
+
+<div class="row between st-foot">
+  <button class="btn ghost" id="stPrev">← Önceki istasyon</button>
+  <button class="btn" id="stNext">Sonraki istasyon →</button>
+</div>
+</main>
+
+<script src="simulasyon.js"></script>
+</body>
+</html>
